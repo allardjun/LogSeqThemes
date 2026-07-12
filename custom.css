@@ -212,6 +212,18 @@ html[data-theme='dark'] {
 
 /* ══ 4. COMPONENTS (Logseq DOM; app vars only) ═════════════ */
 
+/* --- Root element: iPadOS safe-area filler ---
+   Logseq's common.css paints the raw <html> element #002b36 (Solarized
+   dark teal-green) under prefers-color-scheme: dark. The app containers
+   below cover it on desktop, but on iPadOS the safe-area insets (the
+   top-right corner and the home-indicator strip across the bottom) show
+   the raw <html> background through. Paint it with the theme canvas. */
+html,
+body,
+#root {
+  background-color: var(--bg-base) !important;
+}
+
 /* --- Surfaces: belt-and-suspenders over the ramp --- */
 #app-container,
 #main-content-container,
