@@ -1,0 +1,374 @@
+/* ============================================================
+   base-v1 for Logseq
+   Port of https://allardjun.github.io/roam_colors/base-v1.css
+            + components.css  (Dracula, always-dark)
+
+   Install: save as  <your-graph>/logseq/custom.css
+   (⋯ menu → "Open custom.css" → paste → save → ⋯ → "Reload").
+   This REPLACES the earlier dracula-jun custom.css and, in doing
+   so, fixes the unchanged background and the monospace titles.
+
+   Architecture preserved from your Roam entry file:
+     1. PALETTE       raw hues            (--col-*)
+     2. APPLICATIONS  semantic UI roles   (--bg-*, --text-*, ...)
+     3. LOGSEQ BRIDGE map roles -> Logseq's own tokens
+     4. COMPONENTS    rules on Logseq's DOM, using only app vars
+   To reskin: edit PALETTE only; the rest follows.
+
+   Why a "bridge" section exists (and the old file's bg didn't
+   change): current Logseq resolves surfaces as
+     var(--lx-gray-01, var(--ls-primary-background-color, ...))
+   so the newer --lx-* ramp wins over --ls-*. We therefore drive
+   BOTH the --lx-* ramp and the legacy --ls-* vars.
+
+   One rename vs. your Roam file: --accent -> --app-accent, to
+   avoid colliding with Logseq's shadcn --accent token.
+   ============================================================ */
+
+
+/* ══ 1. PALETTE (color-describing) ══════════════════════════ */
+:root {
+  /* Dracula core hues */
+  --col-cyan:   #8be9fd;
+  --col-green:  #50fa7b;
+  --col-orange: #ffb86c;
+  --col-pink:   #ff79c6;
+  --col-purple: #bd93f9;
+  --col-red:    #ff5555;
+  --col-yellow: #f1fa8c;
+
+  /* Neutrals (dark -> light) */
+  --col-ink:         #282a36;  /* deepest background */
+  --col-charcoal:    #333545;  /* panel surface */
+  --col-slate:       #44475a;  /* raised surface */
+  --col-indigo-gray: #6272a4;  /* muted text */
+  --col-gray:        #6c6f75;
+  --col-slate-gray:  #818D9B;
+  --col-mid-gray:    #AEAEAE;
+  --col-steel:       #BDCAD4;
+  --col-pale-gray:   #D8DEE9;
+  --col-light-gray:  #E1E1E1;
+  --col-paper:       #f8f8f2;  /* primary text */
+  --col-white:       #ffffff;
+
+  /* Accent / state hues outside the Dracula core */
+  --col-dark-teal:  #29454B;
+  --col-dark-olive: #606438;
+  --col-pale-blue:  #b9d7ff;
+  --col-steel-blue: #6B9CCD;
+  --col-sage:       #6f8f72;
+  --col-forest:     #4f6f52;
+
+  /* OneDark code-block hues */
+  --col-od-bg:        #21252b;
+  --col-od-active:    #2c313a;
+  --col-od-fg:        #abb2bf;
+  --col-od-selection: #3E4451;
+  --col-od-cursor:    #528bff;
+  --col-od-gray:      #7d8799;
+  --col-od-purple:    #c678dd;
+  --col-od-cyan:      #56b6c2;
+  --col-od-green:     #98c379;
+  --col-od-blue:      #61afef;
+  --col-od-orange:    #d19a66;
+  --col-od-red:       #e06c75;
+  --col-od-yellow:    #e5c07b;
+
+
+  /* ══ 2. APPLICATIONS (semantic; palette -> UI roles) ══════ */
+
+  /* Surfaces */
+  --bg-base:   var(--col-ink);      /* canvas, editor, topbar */
+  --bg-panel:  var(--col-charcoal); /* sidebars, borders, table header */
+  --bg-raised: var(--col-slate);    /* popovers, inline-code bg, hover */
+
+  /* Text */
+  --text-primary:   var(--col-paper);
+  --text-secondary: var(--col-steel);
+  --text-muted:     var(--col-indigo-gray);
+  --text-body:      var(--col-light-gray); /* body/block text */
+  --title-fg:       var(--col-indigo-gray);/* page title color */
+
+  /* Accent / state */
+  --app-accent: var(--col-cyan);   /* external links (was --accent) */
+  --success:    var(--col-green);
+  --emphasis:   var(--col-orange); /* inline-code fg */
+  --keyword:    var(--col-pink);   /* linked-ref page title, cm keyword */
+  --error:      var(--col-red);
+  --special:    var(--col-purple); /* page-ref link, bold text, cm atom */
+  --string:     var(--col-yellow);
+
+  /* Bullets & highlights */
+  --bullet-outer:   var(--col-gray);       /* collapsed bullet */
+  --bullet-inner:   var(--col-pale-gray);  /* open bullet */
+  --highlight-cool: var(--col-dark-teal);  /* selected/highlighted block */
+  --highlight-warm: var(--col-dark-olive); /* ==mark== highlight */
+
+  /* Selection */
+  --selection-bg:   var(--col-pale-blue);
+  --selection-text: var(--col-steel-blue);
+
+  /* Code blocks (OneDark) */
+  --cm6-bg:          var(--col-od-bg);
+  --cm6-fg:          var(--col-od-fg);
+  --cm6-active-line: var(--col-od-active);
+  --cm6-selection:   var(--col-od-selection);
+  --cm6-cursor:      var(--col-od-cursor);
+  --cm6-muted:       var(--col-od-gray);
+  --cm6-keyword:     var(--col-od-purple);
+  --cm6-operator:    var(--col-od-cyan);
+  --cm6-string:      var(--col-od-green);
+  --cm6-variable:    var(--col-od-blue);
+  --cm6-number:      var(--col-od-orange);
+  --cm6-name:        var(--col-od-red);
+  --cm6-type:        var(--col-od-yellow);
+
+  /* DONE / checked checkbox */
+  --done-checkbox-bg:     var(--col-sage);
+  --done-checkbox-border: var(--col-forest);
+  --done-checkbox-check:  var(--col-white);
+
+  /* Typography */
+  --font-ui:  "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas,
+               "Liberation Mono", "Courier New", monospace;
+}
+
+
+/* ══ 3. LOGSEQ BRIDGE ═══════════════════════════════════════
+   Drive Logseq's own tokens from the application vars. Scoped
+   to the themed <html> so it outranks Logseq's per-theme values
+   and (loading last) wins on equal specificity. This is what
+   actually recolors the background in current Logseq.          */
+:root,
+html[data-theme='light'],
+html[data-theme='dark'] {
+
+  /* --- Neutral ramp (01 deepest bg ... 12 strongest text) --- */
+  --lx-gray-01: var(--col-ink);          /* app background      */
+  --lx-gray-02: #2d2f3c;                  /* subtle background   */
+  --lx-gray-03: var(--col-charcoal);      /* UI element bg       */
+  --lx-gray-04: #3b3d4e;                  /* hovered UI bg       */
+  --lx-gray-05: var(--col-slate);         /* active bg / border  */
+  --lx-gray-06: #4e5165;                  /* subtle border       */
+  --lx-gray-07: #585b71;                  /* UI border           */
+  --lx-gray-08: var(--col-indigo-gray);   /* hovered border      */
+  --lx-gray-09: var(--col-gray);          /* solid bg            */
+  --lx-gray-10: var(--col-slate-gray);    /* hovered solid       */
+  --lx-gray-11: var(--col-steel);         /* low-contrast text   */
+  --lx-gray-12: var(--col-light-gray);    /* high-contrast text  */
+  --lx-gray-05-alpha: rgba(68, 71, 90, 0.55);
+
+  /* --- Accent ramp (links, tags fall back to this) --- */
+  --lx-accent-08: var(--app-accent);
+  --lx-accent-09: var(--app-accent);
+  --lx-accent-10: #9cecfd;
+  --lx-accent-11: var(--app-accent);
+  --lx-accent-12: #b4f2ff;
+
+  /* --- Legacy --ls-* (older builds + surfaces reading these) --- */
+  --ls-primary-background-color:    var(--bg-base);
+  --ls-secondary-background-color:  var(--bg-panel);
+  --ls-tertiary-background-color:   var(--bg-raised);
+  --ls-quaternary-background-color: var(--bg-raised);
+  --ls-right-sidebar-background-color: var(--bg-panel);
+  --ls-block-highlight-color:       var(--highlight-cool);
+  --ls-selection-background-color:  var(--bg-raised);
+  --ls-a-chosen-bg:                 var(--bg-raised);
+  --ls-menu-hover-color:            var(--bg-raised);
+
+  --ls-primary-text-color:   var(--text-body);
+  --ls-secondary-text-color: var(--text-muted);
+  --ls-title-text-color:     var(--title-fg);
+
+  --ls-link-text-color:       var(--app-accent);
+  --ls-link-text-hover-color: var(--app-accent);
+  --ls-tag-text-color:        var(--text-muted);
+  --ls-active-primary-color:  var(--special);
+  --ls-active-secondary-color:var(--keyword);
+
+  --ls-border-color:              var(--bg-panel);
+  --ls-secondary-border-color:    var(--bg-panel);
+  --ls-guideline-color:           var(--text-muted);
+  --ls-block-bullet-color:        var(--bullet-inner);
+  --ls-block-bullet-border-color: var(--bullet-outer);
+
+  --ls-page-inline-code-color:    var(--emphasis);
+  --ls-page-inline-code-bg-color: var(--bg-raised);
+  --ls-page-mark-bg-color:        var(--highlight-warm);
+  --ls-page-mark-color:           var(--text-body);
+
+  --ls-page-blockquote-color:        var(--text-secondary);
+  --ls-page-blockquote-bg-color:     var(--bg-panel);
+  --ls-page-blockquote-border-color: var(--text-muted);
+
+  --ls-scrollbar-foreground-color:  var(--bg-raised);
+  --ls-scrollbar-background-color:  var(--bg-base);
+  --ls-scrollbar-thumb-hover-color: var(--bullet-outer);
+
+  --ls-font-family: var(--font-ui);
+}
+
+
+/* ══ 4. COMPONENTS (Logseq DOM; app vars only) ═════════════ */
+
+/* --- Surfaces: belt-and-suspenders over the ramp --- */
+#app-container,
+#main-content-container,
+.cp__sidebar-main-layout,
+.cp__sidebar-main-content {
+  background-color: var(--bg-base) !important;
+}
+.cp__sidebar-left-layout,
+#left-sidebar {
+  background-color: var(--bg-panel) !important;
+}
+#right-sidebar,
+.cp__right-sidebar-inner {
+  background-color: var(--bg-panel) !important;
+}
+.cp__header,
+#head {
+  background-color: var(--bg-base) !important;
+}
+
+/* --- Typography: page titles in monospace ---
+   Correct selector for current Logseq (the earlier guess missed). */
+h1.title,
+h1.title input,
+.ls-page-title-container {
+  font-family: var(--font-mono) !important;
+  color: var(--title-fg) !important;
+}
+
+/* --- External links --- */
+a.external-link,
+.external-link {
+  color: var(--app-accent) !important;
+}
+
+/* --- Page references  [[like this]]  = purple --- */
+.page-ref {
+  color: var(--special) !important;
+}
+.page-ref .bracket,
+.page-reference .bracket,
+.bracket {
+  color: var(--text-muted) !important;
+}
+
+/* --- Tags  #like-this  = muted --- */
+a.tag {
+  color: var(--text-muted) !important;
+}
+
+/* --- Block references --- */
+.block-ref {
+  border-bottom: 0.5px solid var(--bg-raised);
+}
+.block-ref:hover {
+  background-color: var(--bg-panel);
+}
+
+/* --- Linked/unlinked reference page titles --- */
+.references .page-ref,
+.foldable-title .page-ref {
+  color: var(--keyword) !important;
+}
+
+/* --- Bold text = purple (your signature tell) --- */
+strong,
+.bold {
+  color: var(--special) !important;
+}
+
+/* --- Inline code = orange on raised ---
+   Overrides Logseq's --lx-gray-11 fg / --lx-gray-06 bg directly. */
+:not(pre) > code {
+  color: var(--emphasis) !important;
+  background-color: var(--bg-raised) !important;
+}
+
+/* --- Highlights  ==mark==  --- */
+mark,
+.block-content mark {
+  background-color: var(--highlight-warm) !important;
+  color: var(--text-body) !important;
+}
+
+/* --- Selected / highlighted block --- */
+.block-highlight,
+.ls-block.selected,
+.ls-table-cell.selected {
+  background-color: var(--highlight-cool) !important;
+}
+
+/* --- TODO / DONE checkboxes --- */
+.form-checkbox {
+  border-color: var(--bullet-outer) !important;
+  background-color: transparent !important;
+}
+.form-checkbox:checked {
+  background-color: var(--done-checkbox-bg) !important;
+  border-color: var(--done-checkbox-border) !important;
+  color: var(--done-checkbox-check) !important;
+}
+.form-checkbox:checked:hover {
+  background-color: var(--done-checkbox-border) !important;
+}
+.block-content .done {
+  color: var(--text-muted) !important;
+}
+
+/* --- Text selection: your pale-blue pair --- */
+::selection {
+  background-color: var(--selection-bg) !important;
+  color: var(--selection-text) !important;
+}
+::-moz-selection {
+  background-color: var(--selection-bg) !important;
+  color: var(--selection-text) !important;
+}
+
+
+/* --- Code blocks: CodeMirror (Logseq CM5) styled OneDark ---
+   Logseq renders ``` blocks with CodeMirror 5. Selectors avoid the
+   .cm-s-<theme> prefix so they apply whatever code theme is set; if
+   a token color still resists, set Settings → Editor → code theme
+   to "default". */
+.CodeMirror {
+  background-color: var(--cm6-bg) !important;
+  color: var(--cm6-fg) !important;
+  border-radius: 5px;
+}
+.CodeMirror-gutters {
+  background-color: var(--cm6-bg) !important;
+  border-right: 1px solid var(--cm6-fg) !important;
+}
+.CodeMirror-linenumber { color: var(--cm6-muted) !important; }
+.CodeMirror-cursor     { border-left: 1px solid var(--cm6-cursor) !important; }
+.CodeMirror-selected   { background-color: var(--cm6-selection) !important; }
+.CodeMirror-activeline-background { background-color: var(--cm6-active-line) !important; }
+
+.CodeMirror span.cm-keyword                        { color: var(--cm6-keyword)  !important; }
+.CodeMirror span.cm-operator                       { color: var(--cm6-operator) !important; }
+.CodeMirror span.cm-string,
+.CodeMirror span.cm-string-2                        { color: var(--cm6-string)   !important; }
+.CodeMirror span.cm-def,
+.CodeMirror span.cm-variable,
+.CodeMirror span.cm-variable-2,
+.CodeMirror span.cm-header,
+.CodeMirror span.cm-link                            { color: var(--cm6-variable) !important; }
+.CodeMirror span.cm-variable-3,
+.CodeMirror span.cm-type,
+.CodeMirror span.cm-attribute,
+.CodeMirror span.cm-qualifier,
+.CodeMirror span.cm-builtin                         { color: var(--cm6-type)     !important; }
+.CodeMirror span.cm-number,
+.CodeMirror span.cm-atom                            { color: var(--cm6-number)   !important; }
+.CodeMirror span.cm-property,
+.CodeMirror span.cm-tag                             { color: var(--cm6-name)     !important; }
+.CodeMirror span.cm-comment,
+.CodeMirror span.cm-meta                            { color: var(--cm6-muted)    !important; }
+.CodeMirror span.cm-error,
+.CodeMirror span.cm-invalidchar                     { color: var(--error)        !important; }
