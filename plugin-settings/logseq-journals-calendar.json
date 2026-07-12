@@ -1,0 +1,16 @@
+{
+  "showTodayBtn": true,
+  "firstDayOfWeek": 1,
+  "backgroundColorOfContainerLight": "#333545",
+  "backgroundColorOfContainerDark": "#333545",
+  "hotkey": null,
+  "hotkeyPrevDay": "mod+shift+left",
+  "hotkeyNextDay": "mod+shift+right",
+  "keepOpenOnSelect": false,
+  "showWeekNumbers": false,
+  "showIsoWeeknumbers": false,
+  "disabled": false,
+  "props": {
+    "color": "purple"
+  }
+}
